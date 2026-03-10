@@ -1,0 +1,61 @@
+import discord
+import os
+import random
+import requests
+from discord.ext import commands
+
+ek_bilgi = [("Üretilen Oksijenin yarısından fazlasını Okyanusta bulunan Fitoplanktonlar üretir"),("Bir çay kaşıklık toprakta dünyada bulunan insan sayısından daha fazla canlı bulunur"),
+            ("Geri dönüştürülmüş bir plastik şişeden yapılan enerji tasarufuyla bir ampül yaklaşık üç saat açık durabilir"),
+            ("Camın doğada yok olması için 4000 sene geçmesi gerekir")]
+
+tavsiye_bilgi = [("Kullanmadığın cihazların fişini çıkar"),("Pil ve Elektronik atıkları çöp kutularına atma , onların özel kutularına at"),
+                 ("Geri dönüşüm kutularına yağsız cisimlar atılmalıdır"),
+                 ("İhtiyacın olmayan plastik pipet gibi ürünleri reddet") ,
+                 ("Mevsiminde yerel üreticiden besin al")]
+from config import TOKEN
+intents = discord.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix='$', intents=intents)
+
+@bot.event
+async def on_ready():
+    print(f'{bot.user} olarak giriş yaptık')
+
+@bot.command()
+async def hello(ctx):
+    await ctx.send(f'Merhaba! Ben {bot.user}, bir Discord sohbet botuyum!')
+
+
+@bot.command()
+async def ekbilgi(ctx):
+    await ctx.send(random.choice(ek_bilgi)) 
+
+
+
+@bot.command()
+async def tavsiye(ctx):
+    await ctx.send(random.choice(tavsiye_bilgi))
+
+
+@bot.command()
+async def geri_dönüşüm(ctx):
+    
+    await ctx.send("Küçük harflerle bir çöpün adını giriniz:")
+
+    
+    def check(m):
+        return m.author == ctx.author and m.channel == ctx.channel
+
+    
+    mesaj = await bot.wait_for('message', check=check)
+    cevap = mesaj.content.lower()
+
+    liste = ["plastik", "kağıt", "karton", "metal", "cam", "pil"]
+
+    if cevap in liste:
+        await ctx.send("Geri dönüşüme atınız")
+    else:
+        await ctx.send("Çöpe atınız")
+
+bot.run(TOKEN)
